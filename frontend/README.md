@@ -1,16 +1,32 @@
-# React + Vite
+# MediStock – Smart Pharmacy Inventory Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React + Vite frontend integrated with the **Smart-Inventory-Management** Spring Boot backend.
+See **INTEGRATION_REPORT.md** for the full contract, every difference that was fixed and the backend gaps.
 
-Currently, two official plugins are available:
+## Run
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. Start the backend (`server.port=8085`, CORS allows `http://localhost:5173`).
+2. Frontend:
+```powershell
+npm install
+Copy-Item .env.example .env     # VITE_API_BASE_URL=http://localhost:8085
+npm run dev
+```
+Open http://localhost:5173 and sign in with the backend admin (default `admin` / `admin123`, or `ADMIN_USERNAME` / `ADMIN_PASSWORD`).
 
-## React Compiler
+## Screens → endpoints
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Screen | Endpoint(s) |
+|---|---|
+| Login | `POST /api/auth/login` |
+| Dashboard | `GET /api/medicines` (all pages), `/low-stock`, `/expiring?days=30`, `GET /api/reports/daily-sales` |
+| Medicines (search, paging, add, edit) | `GET/POST /api/medicines`, `PUT /api/medicines/{id}` |
+| Medicine Detail *(new)* | `GET /api/medicines/{id}`, batch add/correct |
+| Batch Management | `GET /api/medicines`, `POST /api/medicines/{id}/batches`, `PUT /api/medicines/{id}/batches/{batchId}` |
+| Low Stock (with Restock) | `GET /api/medicines/low-stock` |
+| Expiry (+ expired stock) | `GET /api/medicines/expiring?days=` |
+| New Sale (with receipt) | `GET /api/medicines?search=`, `POST /api/sales` |
+| Daily Report | `GET /api/reports/daily-sales?date=` |
+| Sales History | no backend endpoint yet |
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Build: `npm run build`. The JWT is kept in `localStorage` together with `expiresAt`; the app signs out automatically on expiry or any 401.
