@@ -1,5 +1,9 @@
 package com.example.Smart_Inventory_Management.dto.auth;
 
-public class LoginRequest {
 
+import jakarta.validation.constraints.NotBlank;
+
+public record LoginRequest(
+        @NotBlank(message = "Username is required") String username,
+        @NotBlank(message = "Password is required") String password) {
 }

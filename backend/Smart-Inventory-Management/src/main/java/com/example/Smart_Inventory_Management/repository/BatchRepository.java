@@ -15,7 +15,8 @@ import java.util.Optional;
 
 public interface BatchRepository extends JpaRepository<Batch, Long> {
 
-    Optional<Batch> findByIdAndMedicineId(Long id, Long medicineId);
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	Optional<Batch> findByIdAndMedicineId(Long id, Long medicineId);
 
     boolean existsByMedicineIdAndBatchNumber(Long medicineId, String batchNumber);
 
@@ -42,4 +43,7 @@ public interface BatchRepository extends JpaRepository<Batch, Long> {
             """)
     List<Batch> findExpiring(@Param("today") LocalDate today,
                              @Param("until") LocalDate until);
+    
+    boolean existsByMedicineIdAndQuantityGreaterThanAndExpiryDateBefore(
+            Long medicineId, int quantity, LocalDate date);
 }

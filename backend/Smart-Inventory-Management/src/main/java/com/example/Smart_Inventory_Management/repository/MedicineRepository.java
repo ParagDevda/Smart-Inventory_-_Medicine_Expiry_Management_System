@@ -30,4 +30,7 @@ public interface MedicineRepository extends JpaRepository<Medicine, Long> {
             order by m.name
             """)
     List<LowStockView> findLowStock(@Param("today") LocalDate today);
+    
+    boolean existsByNameIgnoreCaseAndManufacturerIgnoreCaseAndIdNot(
+            String name, String manufacturer, Long id);
 }
