@@ -1,11 +1,13 @@
-package com.pharmacy.repository;
+package com.example.Smart_Inventory_Management.repository;
 
-import com.pharmacy.entity.Batch;
+
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+
+import com.example.Smart_Inventory_Management.entity.Batch;
 
 import java.time.LocalDate;
 import java.util.List;
