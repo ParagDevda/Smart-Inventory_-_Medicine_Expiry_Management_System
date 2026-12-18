@@ -7,6 +7,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.*;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -103,4 +104,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     private String path(WebRequest request) {
         return ((ServletWebRequest) request).getRequest().getRequestURI();
     }
+
+    @ExceptionHandler(DisabledException.class)
+public ResponseEntity<ErrorResponse> handleDisabled(DisabledException ex,
+                                                    HttpServletRequest request) {
+    return build(HttpStatus.FORBIDDEN, "ACCOUNT_DISABLED",
+            "Your account is not active. Please contact an administrator.", request);
+}
 }

@@ -7,6 +7,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import com.example.Smart_Inventory_Management.entity.Admin;
+import com.example.Smart_Inventory_Management.entity.Role;
 import com.example.Smart_Inventory_Management.repository.AdminRepository;
 
 @Component
@@ -33,6 +34,8 @@ public class AdminSeeder implements ApplicationRunner {
             return;
         }
         Admin admin = new Admin();
+        admin.setRole(Role.ADMIN);
+        admin.setFullName("Administrator");
         admin.setUsername(username);
         admin.setPasswordHash(encoder.encode(password));
         repository.save(admin);

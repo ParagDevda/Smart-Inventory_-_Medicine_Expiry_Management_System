@@ -22,8 +22,9 @@ public class AdminDetailsService implements UserDetailsService {
                 .orElseThrow(() -> new UsernameNotFoundException("Admin not found"));
 
         return User.withUsername(admin.getUsername())
-                .password(admin.getPasswordHash())
-                .roles(admin.getRole().name())
-                .build();
+        .password(admin.getPasswordHash())
+        .roles(admin.getRole().name())
+        .disabled(!admin.isEnabled())
+        .build();
     }
 }
