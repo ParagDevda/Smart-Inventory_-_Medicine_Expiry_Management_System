@@ -5,6 +5,7 @@ import MedicineModal from '../components/MedicineModal'
 import StatusBadge from '../components/StatusBadge'
 import { medicineApi, getErrorMessage } from '../services/api'
 import { money, number } from '../utils/format'
+import { canManageCatalog } from '../services/session'
 
 const PAGE_SIZE = 10
 
@@ -17,6 +18,7 @@ export default function Medicines() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
+  const canEdit = canManageCatalog()   // POST/PUT /api/medicines: ADMIN, PHARMACIST
 
   // The header search box navigates here with ?search=
   useEffect(() => { setQuery(params.get('search') || ''); setPage(0) }, [params])
@@ -35,8 +37,8 @@ export default function Medicines() {
   const saved = m => { setNotice(`“${m.name}” saved.`); setReloadKey(k => k + 1) }
 
   return <div className="page">
-    <div className="page-heading"><div><p className="eyebrow">INVENTORY</p><h1>Medicine Management</h1><p className="muted">Add medicines with their first batch, search and update catalogue details.</p></div>
-      <button className="primary-button" onClick={() => setModal({ medicine: null })}><Plus size={17}/> Add Medicine</button></div>
+    <div className="page-heading"><div><p className="eyebrow">INVENTORY</p><h1>Medicine Management</h1><p className="muted">{canEdit ? 'Add medicines with their first batch, search and update catalogue details.' : 'Search the medicine catalogue and check stock.'}</p></div>
+      {canEdit && <button className="primary-button" onClick={() => setModal({ medicine: null })}><Plus size={17}/> Add Medicine</button>}</div>
     {error && <div className="error-banner">{error}</div>}
     {notice && <div className="success-banner"><CheckCircle2 size={18}/> {notice}</div>}
     <section className="panel">
@@ -55,7 +57,7 @@ export default function Medicines() {
             <td>{number(m.reorderLevel)}</td>
             <td>{money(m.unitPrice)}</td>
             <td><Link className="table-action" title="View batches" to={`/medicines/${m.id}`}><Eye size={16}/></Link>
-              <button className="table-action" title="Edit" onClick={() => setModal({ medicine: m })}><Pencil size={16}/></button></td>
+              {canEdit && <button className="table-action" title="Edit" onClick={() => setModal({ medicine: m })}><Pencil size={16}/></button>}</td>
           </tr>)}
           {!data.content.length && !error && <tr><td colSpan="7" className="muted">No medicines found.</td></tr>}
         </tbody>

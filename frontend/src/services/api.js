@@ -1,7 +1,8 @@
 import axios from 'axios'
 import { clearSession, getToken } from './session'
 
-// Backend: Spring Boot, server.port=8085. Every route except POST /api/auth/login needs a Bearer JWT (role ADMIN).
+// Backend: Spring Boot, server.port=8085. Every route except POST /api/auth/login and /api/auth/register needs a Bearer JWT.
+// Roles: ADMIN (everything), PHARMACIST (medicines, batches, sales, reports), CASHIER (read medicines + record sales).
 const baseURL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8085').replace(/\/$/, '')
 
 export const api = axios.create({ baseURL, headers: { 'Content-Type': 'application/json' } })
@@ -24,8 +25,21 @@ api.interceptors.response.use(response => response, error => {
 /* ---------- Endpoints (see INTEGRATION_REPORT.md for the DTOs) ---------- */
 
 export const authApi = {
-  // -> { token, expiresAt }
-  login: ({ username, password }) => api.post('/api/auth/login', { username, password })
+  // -> { token, expiresAt, username, fullName, role }   (403 ACCOUNT_DISABLED when the account is not approved yet)
+  login: ({ username, password }) => api.post('/api/auth/login', { username, password }),
+  // Public sign-up. The account is always DISABLED until an admin enables it. `role` is the requested role
+  // (PHARMACIST or CASHIER, default CASHIER; ADMIN is rejected with 409). -> { message }
+  register: ({ username, password, fullName, role }) => api.post('/api/auth/register', { username, password, fullName, role })
+}
+
+// ADMIN only
+export const userApi = {
+  // -> [{ id, username, fullName, role, enabled, createdAt }]
+  list: () => api.get('/api/users'),
+  // { username, password, fullName, role } -> UserResponse (created enabled)
+  create: payload => api.post('/api/users', payload),
+  // { role, enabled } -> UserResponse   (409 OPERATION_NOT_ALLOWED if you change your own role or disable yourself)
+  update: (id, payload) => api.put(`/api/users/${id}`, payload)
 }
 
 export const medicineApi = {

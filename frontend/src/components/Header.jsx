@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Bell, Search, ChevronDown, LogOut } from 'lucide-react'
 import { medicineApi } from '../services/api'
-import { clearSession, getUsername } from '../services/session'
+import { clearSession, getDisplayName, getRoleLabel } from '../services/session'
 
 export default function Header() {
   const navigate = useNavigate()
@@ -11,7 +11,8 @@ export default function Header() {
   const [query, setQuery] = useState('')
   const [counts, setCounts] = useState({ low: 0, expiring: 0 })
   const [profileOpen, setProfileOpen] = useState(false)
-  const username = getUsername()
+  const username = getDisplayName()
+  const roleLabel = getRoleLabel()
 
   // Real alert counts (replaces the hard-coded "3"). Refreshed on every navigation.
   useEffect(() => {
@@ -67,13 +68,13 @@ export default function Header() {
         <button className="profile" type="button" aria-haspopup="menu" aria-expanded={profileOpen}
           aria-controls="profile-dropdown" onClick={() => setProfileOpen(open => !open)}>
           <div className="avatar">{username[0]?.toUpperCase()}</div>
-          <div><b>{username}</b><small>Administrator</small></div>
+          <div><b>{username}</b><small>{roleLabel}</small></div>
           <ChevronDown size={16}/>
         </button>
         {profileOpen && <div className="profile-dropdown" id="profile-dropdown" role="menu">
           <div className="profile-dropdown-user">
             <div className="avatar">{username[0]?.toUpperCase()}</div>
-            <div><b>{username}</b><small>Administrator</small></div>
+            <div><b>{username}</b><small>{roleLabel}</small></div>
           </div>
           <button className="profile-logout" type="button" role="menuitem" onClick={logout}>
             <LogOut size={17}/>Logout

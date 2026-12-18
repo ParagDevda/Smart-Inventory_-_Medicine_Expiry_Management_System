@@ -14,12 +14,16 @@ import com.example.Smart_Inventory_Management.dto.user.UpdateUserRequest;
 import com.example.Smart_Inventory_Management.dto.user.UserResponse;
 import com.example.Smart_Inventory_Management.entity.Admin;
 import com.example.Smart_Inventory_Management.entity.Role;
+import com.example.Smart_Inventory_Management.exception.BadRequestException;
 import com.example.Smart_Inventory_Management.exception.DuplicateResourceException;
 import com.example.Smart_Inventory_Management.exception.OperationNotAllowedException;
 import com.example.Smart_Inventory_Management.exception.ResourceNotFoundException;
 import com.example.Smart_Inventory_Management.repository.AdminRepository;
 
+import com.example.Smart_Inventory_Management.entity.Admin;
+import com.example.Smart_Inventory_Management.entity.Role;
 import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -29,12 +33,17 @@ public class UserService {
     private final AdminRepository repository;
     private final PasswordEncoder encoder;
 
-    /** Public sign-up: always a disabled CASHIER, waiting for approval. */
-    public MessageResponse register(RegisterRequest r) {
-        save(r.username(), r.password(), r.fullName(), Role.CASHIER, false);
-        return new MessageResponse(
-                "Registration received. An admin must approve your account before you can log in.");
+    private static final Set<Role> SELF_REGISTER_ROLES = Set.of(Role.PHARMACIST, Role.CASHIER);
+
+/** Public sign-up: the chosen role is a request, and the account stays disabled until approved. */
+public MessageResponse register(RegisterRequest r) {
+    if (!SELF_REGISTER_ROLES.contains(r.role())) {
+        throw new BadRequestException("This role cannot be selected during registration");
     }
+    save(r.username(), r.password(), r.fullName(), r.role(), false);
+    return new MessageResponse("Registration received for the " + r.role()
+            + " role. An admin must approve your account before you can log in.");
+}
 
     public UserResponse create(CreateUserRequest r) {
         return toResponse(save(r.username(), r.password(), r.fullName(), r.role(), true));

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Search, ShoppingCart, CheckCircle2, Trash2 } from 'lucide-react'
 import { medicineApi, salesApi, getErrorMessage } from '../services/api'
 import { formatDateTime, money, number } from '../utils/format'
+import { canViewReports } from '../services/session'
 
 const MAX_ITEMS = 100       // SaleRequest: @Size(max = 100)
 const MAX_QTY = 10000       // SaleItemRequest: @Max(10000)
@@ -11,8 +12,11 @@ export function SalesHistory() {
   return <div className="page">
     <div className="page-heading"><div><p className="eyebrow">TRANSACTIONS</p><h1>Sales</h1><p className="muted">The backend can record sales and report daily totals, but has no endpoint that lists past sales.</p></div></div>
     <section className="panel empty-state"><ShoppingCart size={32}/><b>Sales history API not available</b>
-      <span>Use the Daily Sales Report to see revenue and items sold for any date.</span>
-      <Link className="primary-button" to="/reports">Open Daily Report</Link></section>
+      {canViewReports()
+        ? <><span>Use the Daily Sales Report to see revenue and items sold for any date.</span>
+            <Link className="primary-button" to="/reports">Open Daily Report</Link></>
+        : <><span>Record sales from the New Sale screen. Sales reports are available to pharmacists and admins.</span>
+            <Link className="primary-button" to="/sales/new">New Sale</Link></>}</section>
   </div>
 }
 

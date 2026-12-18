@@ -31,3 +31,21 @@ a.table-action{display:inline-flex;text-decoration:none}
 .receipt{margin-bottom:17px}
 .cart-row>b{display:flex;align-items:center;justify-content:flex-end;gap:4px}
 a.secondary-button,a.primary-button{text-decoration:none}
+
+/* Roles, users and registration */
+.badge.admin{background:#eee9ff;color:#6a45d1}
+.badge.administrator{background:#eee9ff;color:#6a45d1}
+.badge.pharmacist{background:#ddf8f1;color:#0a8f79}
+.badge.cashier{background:#e6f0ff;color:#1d6fd2}
+.badge.active{background:#e5f8ef;color:#11945d}
+.badge.disabled{background:#eef1f6;color:#6b788e}
+.you-tag{margin-left:7px;background:#e6f0ff;color:#1d6fd2;border-radius:5px;padding:2px 6px;font-size:9px;font-weight:700}
+.table-action:disabled{opacity:.35;cursor:not-allowed}
+.table-action:disabled:hover{color:#71809a}
+.table-action.approve{color:#11945d}
+.filter-select{border:1px solid #e6ebf3;border-radius:10px;padding:11px 12px;color:#43516b;background:#fbfcfe;font-size:12px}
+.login-form .tiny-note a{color:#176fe0;font-weight:600;text-decoration:none}
+.login-form .tiny-note a:hover{text-decoration:underline}
+.login-form label .field-error{font-weight:500}
+.login-form select{width:100%;border:1px solid #dfe6f0;border-radius:8px;padding:10px 11px;outline:none;color:#253450;background:white;font-size:12px}
+.login-form select:focus{border-color:#4d93ed;box-shadow:0 0 0 3px #4d93ed18}

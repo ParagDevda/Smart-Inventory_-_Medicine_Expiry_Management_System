@@ -1,13 +1,13 @@
 # MediStock ⇄ Smart-Inventory-Management — Integration Report
 
-Backend: Spring Boot (`server.port=8085`), JWT (HS256, 60 min), every route except `POST /api/auth/login` requires role `ADMIN`.
+Backend: Spring Boot (`server.port=8085`), JWT (HS256, 60 min), every route except `POST /api/auth/login` and `POST /api/auth/register` requires a JWT; access is role-based (see section 5).
 Frontend: React 18 + Vite (`http://localhost:5173`, the only CORS origin the backend allows).
 
 ## 1. Backend API contract (source of truth)
 
 | Method & path | Request body / params | Response |
 |---|---|---|
-| `POST /api/auth/login` | `{username, password}` | `{token, expiresAt}` |
+| `POST /api/auth/login` | `{username, password}` | `{token, expiresAt, username, fullName, role}` |
 | `GET /api/medicines` | `search`, `page` (≥0), `size` (1–100) | `{content[], page, size, totalElements, totalPages}` |
 | `POST /api/medicines` (201) | `{name, manufacturer, category?, unitPrice, reorderLevel, batch:{batchNumber, quantity, expiryDate}}` | `MedicineResponse` |
 | `GET /api/medicines/{id}` | – | `MedicineResponse` |
@@ -76,3 +76,42 @@ Errors: `{timestamp, status, error: CODE, message, path, fieldErrors:{field: msg
 6. CORS allows a single origin; add `127.0.0.1:5173` or a list if needed. (Alternative: Vite dev proxy.)
 7. `spring.flyway.enabled=true` but there is no Flyway dependency/migrations (schema is created via `ddl-auto=update`) — set it to false or add Flyway.
 8. `updateBatch` lets an admin set an expired date or change quantity without audit trail — acceptable for “correction”, but consider logging.
+
+## 5. Round 2 - backend changes (roles, registration, user management)
+
+### Backend permissions (SecurityConfig) and how the UI follows them
+| Capability | ADMIN | PHARMACIST | CASHIER |
+|---|:-:|:-:|:-:|
+| View medicines / low-stock / expiring, record sales | yes | yes | yes |
+| Add / edit medicines, add / correct batches | yes | yes | no |
+| Daily sales report | yes | yes | no |
+| `/api/users` (list, create, update) | yes | no | no |
+
+### New / changed endpoints now used
+| Endpoint | Frontend |
+|---|---|
+| `POST /api/auth/login` (now returns `username, fullName, role`) | stored in session; header shows real name and role (was hard-coded "Administrator") |
+| `403 ACCOUNT_DISABLED` on login | backend message shown on the login form |
+| `POST /api/auth/register` (public; `role` **required**, only `PHARMACIST` or `CASHIER`; account is created **disabled**) | new `/register` page with a required Role dropdown (no Admin option), client-side validation matching the DTO, friendly "awaiting approval" message; link from Login. Backend answers `400 VALIDATION_FAILED` if the role is missing and `400 BAD_REQUEST` for any other role |
+| `GET /api/users` | new **User Management** page `/users` (admin only): search, status filter, counts |
+| `POST /api/users` | "Add User" modal (name, username, password, role), server field errors shown inline |
+| `PUT /api/users/{id}` | edit role / status modal + one-click Approve / Disable; own row locked (backend returns 409 `OPERATION_NOT_ALLOWED`) |
+
+### Role-aware UI (avoids screens that would only return 403)
+- Sidebar hides Reports (cashier) and the new Administration group (non-admin); `/reports` and `/users` show "Access denied" if opened directly.
+- Cashier is read-only on Medicines, Medicine Detail, Batch Management, Low Stock (no Restock) and Expiry.
+- Dashboard no longer calls the daily-sales report for cashiers (it returned 403 and produced an error banner); a cashier sees an "Expiring (30 days)" card instead.
+- Sales History no longer points cashiers at the Reports page.
+- Sessions saved before this update still work: role and username fall back to the JWT claims.
+
+### Other
+- Expiry page: expired batches that still hold stock now have a **Correct batch** action (managers) so they can be zeroed out; the page previously said "remove or correct" with no way to do it.
+- Removed an unused import (`Settings`) from the sidebar.
+
+### Still open on the backend (unchanged)
+1. Database URL **and password** are committed in `application.properties` - rotate the password and load it from environment variables.
+2. A user disabled after login keeps a valid JWT until it expires (<= 60 min); the resource server does not re-check `enabled`.
+3. No `GET /api/sales` (sales history), no delete / deactivate for medicines or batches, no password-change endpoint.
+4. No endpoint to list pending registrations separately; the UI treats "disabled" accounts as pending (the requested role is stored on the account, so admins see it in User Management).
+
+Files changed in round 2: `src/services/{api,session}.js` · `src/App.jsx` · `src/components/{Sidebar,Header}.jsx` · `src/components/RoleRoute.jsx` *(new)* · `src/pages/{Login,Dashboard,Medicines,MedicineDetail,Inventory,Alerts,Sales}.jsx` · `src/pages/{Register,Users}.jsx` *(new)* · `src/styles.css` (appended)
